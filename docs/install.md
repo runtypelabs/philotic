@@ -2,9 +2,22 @@
 
 The installer registers Philotic as a user-level stdio MCP server and installs a workflow skill. It does not modify repository files, ingest conversations, replace Engram or enable an AI model. Use the [import command](transcripts.md) to ingest transcripts explicitly. For opt-in local capture, see [Pi and OpenCode](native.md) or [Claude Code and Codex](hooks.md).
 
+## Install with npm
+
+Use Node 22.19 or later. Close the harness while changing its settings. Pick one of `pi`, `opencode`, `codex`, `claude`, or `all`. The package is **@runtypelabs/philotic**; the unscoped npm package is unrelated.
+
+```sh
+npx @runtypelabs/philotic install codex --dry-run
+npx @runtypelabs/philotic install codex
+```
+
+For the standalone `philotic` command in the CLI examples, use `npm install --global @runtypelabs/philotic` or substitute `npx @runtypelabs/philotic` for `philotic`.
+
+A dry run shows the planned paths without writing to your harness config. The first install from an npx cache stages a persistent runtime under `~/.philotic/runtime`. It installs production dependencies there with lifecycle scripts disabled. The installer prefers pnpm, then npm. Only the installation needs a package registry. Starting the MCP server does not run npx again.
+
 ## Install from source
 
-Before the first npm release, use this path. Start with Node 24, pnpm and a directory where you can keep the checkout. Close the target harnesses first. If you're already in the checkout, start at `pnpm install`. Choose `pi`, `opencode`, `codex`, `claude`, or `all`. Review the paths printed by the dry run before applying changes.
+Start with Node 24, pnpm and a directory where you can keep the checkout. Close the target harnesses first. If you're already in the checkout, start at `pnpm install`. Choose `pi`, `opencode`, `codex`, `claude`, or `all`. Review the paths printed by the dry run before applying changes.
 
 ```sh
 git clone https://github.com/runtypelabs/philotic.git
@@ -18,19 +31,6 @@ node dist/cli.js install all
 The checkout installer records the absolute paths of Node and the built CLI. Keep the checkout in place. Rerun installation after moving it, changing Node versions or upgrading. The server inherits the harness working directory. Verify the project matches the intended checkout or set `PHILOTIC_PROJECT`.
 
 If you override `CODEX_HOME`, `CLAUDE_CONFIG_DIR`, `PI_CODING_AGENT_DIR` or `XDG_CONFIG_HOME`, use absolute paths. Keep the same settings when removing an integration. [Verify the connection](#verify-the-integration) before trying a handoff.
-
-## Install with npm
-
-**After the first registry release:** use Node 22.19 or later. Close the harness while changing its settings. Pick one of `pi`, `opencode`, `codex`, `claude`, or `all`. The package is **@runtypelabs/philotic**; the unscoped npm package is unrelated.
-
-```sh
-npx @runtypelabs/philotic install codex --dry-run
-npx @runtypelabs/philotic install codex
-```
-
-For the standalone `philotic` command in the CLI examples, use `npm install --global @runtypelabs/philotic` or substitute `npx @runtypelabs/philotic` for `philotic`.
-
-A dry run shows the planned paths without writing to your harness config. The first install from an npx cache stages a persistent runtime under `~/.philotic/runtime`. It installs production dependencies there with lifecycle scripts disabled. The installer prefers pnpm, then npm. Only the installation needs a package registry. Starting the MCP server does not run npx again.
 
 ## Moving from a 1.x installation
 
@@ -70,7 +70,7 @@ For hosted use, provide `PHILOTIC_URL` and `PHILOTIC_TOKEN` to the **harness pro
 ```sh
 # From a built checkout:
 node dist/cli.js install codex --remove
-# Or, after publication, for the npm installation:
+# Or for the npm installation:
 npx @runtypelabs/philotic install codex --remove
 ```
 

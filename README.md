@@ -21,21 +21,21 @@ You spent twenty minutes explaining a decision to Claude Code. When you switch t
 
 ## Install
 
-Use **Node 24 and pnpm** for this source checkout. Close the harnesses you want to configure first.
+Use **Node 22.19 or later**. Close the harnesses you want to configure, then preview the changes:
 
 ```sh
-git clone https://github.com/runtypelabs/philotic.git
-cd philotic
-pnpm install --frozen-lockfile
-pnpm build
-node dist/cli.js install all --dry-run
-# Check the paths above before applying the changes.
-node dist/cli.js install all
+npx @runtypelabs/philotic install all --dry-run
 ```
 
-Replace `all` with `claude`, `codex`, `opencode` or `pi` to configure just one. Keep the checkout in place: the installer points your agents at the built CLI. Restart them and [verify the connection](docs/install.md#verify-the-integration).
+Check the paths, then apply the changes:
 
-The installer adds an MCP server and a [skill](skills/philotic/SKILL.md) to your user profile. It doesn't import your chats or enable transcript capture or sync. For another harness, [connect an MCP client](docs/mcp.md). After the first npm release, you’ll also be able to [install with `@runtypelabs/philotic`](docs/install.md#install-with-npm).
+```sh
+npx @runtypelabs/philotic install all
+```
+
+Replace `all` with `claude`, `codex`, `opencode` or `pi` to configure just one. Restart the harnesses and [verify the connection](docs/install.md#verify-the-integration).
+
+The installer adds an MCP server and a [skill](skills/philotic/SKILL.md) to your user profile. It doesn't import your chats or enable transcript capture or sync. You can also [install from source](docs/install.md#install-from-source) or [connect another MCP client](docs/mcp.md).
 
 ## Try a handoff
 

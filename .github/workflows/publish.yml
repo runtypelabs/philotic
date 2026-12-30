@@ -1,0 +1,90 @@
+name: Publish to npm
+run-name: Publish @runtypelabs/philotic ${{ inputs.version }}
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Exact new package version in main's package.json (no v prefix)"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: npm-release
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.repository == 'runtypelabs/philotic' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+          package-manager-cache: false
+      - name: Check requested version
+        env:
+          EXPECTED: ${{ inputs.version }}
+        run: node -e 'require("node:assert/strict").equal(require("./package.json").version, process.env.EXPECTED)'
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - run: pnpm install --frozen-lockfile
+      - name: Verify source and demo
+        run: |
+          pnpm format:check
+          pnpm typecheck
+          pnpm build
+          pnpm test
+          node --test demo/*.test.mjs
+      - name: Check the exact archive and record the checksum
+        run: |
+          node scripts/check-package.mjs --keep
+          cd release
+          mv runtypelabs-philotic-*.tgz package.tgz
+          sha256sum package.tgz | tee SHA256SUMS
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: checked-package
+          path: |
+            release/package.tgz
+            release/SHA256SUMS
+          if-no-files-found: error
+          retention-days: 1
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+          package-manager-cache: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: checked-package
+      - name: Verify and publish the checked artifact using npm OIDC
+        env:
+          EXPECTED: ${{ inputs.version }}
+          PRIVATE_REPO: ${{ github.event.repository.private }}
+        run: |
+          sha256sum -c SHA256SUMS
+          tar -xOf package.tgz package/package.json | node -e '
+            const assert = require("node:assert/strict");
+            const p = JSON.parse(require("node:fs").readFileSync(0));
+            assert.equal(p.name, "@runtypelabs/philotic");
+            assert.equal(p.version, process.env.EXPECTED);
+          '
+          if [[ "$PRIVATE_REPO" == "true" ]]; then
+            export NPM_CONFIG_PROVENANCE=false
+          fi
+          npm publish ./package.tgz --ignore-scripts --access public --registry=https://registry.npmjs.org/

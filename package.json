@@ -1,6 +1,6 @@
 {
   "name": "@runtypelabs/philotic",
-  "version": "2.0.1",
+  "version": "2.0.2",
   "description": "Local-first memory, transcript search, a shared board and private messages for coding agents over MCP.",
   "license": "MIT",
   "repository": {

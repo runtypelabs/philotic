@@ -24,12 +24,17 @@
   The check stages the validated tarball under `release/` without overwriting an existing one. It checks the complete file list, installs the tarball in a throwaway home, exercises SQLite and the installer, then calls npm in dry-run mode. The standalone demo is a separate GitHub asset.
 
 - [ ] Review the npm archive, compare file contents with the clean build, and save checksums. Verify CI is green, including the minimum supported Node release. Rehearse affected [live integrations](live-harness.md) using synthetic inputs only.
-- [ ] Check the package name, version and destination again. From a fresh release directory with one tarball:
+- [ ] After release approval, confirm that the reviewed commit is the tip of `main`. From **Actions → Publish to npm → Run workflow**, select `main` and enter its exact package version without a `v` prefix. Alternatively:
 
   ```sh
-  npm whoami --registry=https://registry.npmjs.org/
-  npm publish ./release/*.tgz --access public --dry-run
+  gh workflow run publish.yml --repo runtypelabs/philotic --ref main -f version="$(node -p 'require("./package.json").version')"
   ```
 
-- [ ] Only after approval, publish **that exact archive** with the dry-run flag removed. See [npm's scoped package guide](https://docs.npmjs.com/creating-and-publishing-scoped-public-packages/). For later automation, prefer [trusted publishing](https://docs.npmjs.com/trusted-publishers/) over a stored write token.
-- [ ] Verify registry integrity and a fresh version-pinned install. Tag the reviewed commit and attach the checked artifacts and hashes to the matching GitHub release. Never retarget a released version.
+  The [workflow](../.github/workflows/publish.yml) builds and checks a fresh archive, then publishes only that artifact in a separate job. Only the publish job can request an OIDC token. The package is public on npm; this does not change repository visibility. The private repository does not generate public provenance.
+
+- [ ] Compare the run's `checked-package` artifact with registry integrity and a clean `npx` install pinned to the exact version. Registry metadata and downloads can take time to appear. Check both before retrying a failed run. Never republish an existing version.
+- [ ] Tag the reviewed commit and attach the checked artifacts and hashes to the matching GitHub release. Never retarget a released version.
+
+## Trusted publisher settings
+
+Keep the GitHub environment `npm` restricted to the `main` branch. On npm, the [trusted publisher](https://docs.npmjs.com/trusted-publishers/) for `@runtypelabs/philotic` must match GitHub repository `runtypelabs/philotic`, workflow filename `publish.yml`, environment `npm`, and allow direct publishing. No npm token secret is required.
