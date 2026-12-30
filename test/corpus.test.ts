@@ -78,6 +78,32 @@ test("correct a topic without mutating historical evidence or accepting stale wr
   );
 });
 
+test("corrections inherit sharing unless the writer narrows the audience", async (t) => {
+  const client = fixture(t);
+  const alice = client();
+  const bob = client("bob");
+  const original = await alice.note("Team guidance", { visibility: "shared" });
+  const shared = await alice.note("Updated guidance", {
+    supersedes: original.id,
+  });
+  assert.equal(shared.visibility, "shared");
+  assert.equal((await bob.call("read", { id: shared.id })).body, shared.body);
+
+  const privateNote = await alice.note("Personal reminder", {
+    supersedes: shared.id,
+    visibility: "private",
+  });
+  assert.equal(privateNote.visibility, "private");
+  assert.deepEqual(await bob.find(), []);
+  await assert.rejects(
+    bob.call("read", { id: privateNote.id, archived: true }),
+  );
+  assert.equal(
+    (await bob.call("read", { id: shared.id, archived: true })).body,
+    shared.body,
+  );
+});
+
 test("concurrent corrections cannot fork an unkeyed fact", async (t) => {
   const { note, find } = fixture(t)();
   const initial = await note("outdated");

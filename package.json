@@ -41,8 +41,8 @@
     "test": "node --import tsx --test test/*.test.ts",
     "dev": "tsx src/cli.ts",
     "deploy": "alchemy deploy",
-    "format": "prettier --write src test docs README.md alchemy.run.ts 'scripts/*.mjs' 'demo/*.mjs' demo/README.md demo/terminal.css demo/index.html CONTRIBUTING.md SECURITY.md",
-    "format:check": "prettier --check src test docs README.md alchemy.run.ts 'scripts/*.mjs' 'demo/*.mjs' demo/README.md demo/terminal.css demo/index.html CONTRIBUTING.md SECURITY.md",
+    "format": "prettier --write src test docs README.md alchemy.run.ts 'scripts/*.mjs' 'demo/*.mjs' demo/README.md demo/terminal.css demo/index.html CONTRIBUTING.md SECURITY.md ROADMAP.md",
+    "format:check": "prettier --check src test docs README.md alchemy.run.ts 'scripts/*.mjs' 'demo/*.mjs' demo/README.md demo/terminal.css demo/index.html CONTRIBUTING.md SECURITY.md ROADMAP.md",
     "test:live": "pnpm build && node scripts/live-harness.mjs",
     "test:sync": "pnpm build && node scripts/sync-harness.mjs --all && node scripts/sync-harness.mjs --auto-pi && node scripts/sync-harness.mjs --native-pi",
     "test:wake": "pnpm build && node scripts/opencode-wake.mjs && uv run scripts/fast-agent-wake.py && uv run scripts/fast-agent-wake.py --delivery poll",
@@ -76,5 +76,5 @@
     "wrangler": "4.177.0"
   },
   "packageManager": "pnpm@11.19.0",
-  "author": "Nathan Booker"
+  "author": "Runtype, Inc."
 }

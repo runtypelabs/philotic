@@ -186,6 +186,7 @@ for (const harness of ["claude", "codex"]) {
       };
       invoke({}, { PHILOTIC_CAPTURE: "0" });
       invoke({}, { PHILOTIC_URL: "https://example.invalid" });
+      invoke({}, { PHILOTIC_URL: "" });
       invoke({ hook_event_name: "Stop" });
       invoke({ session_id: "wrong" });
       invoke({ transcript_path: outside });

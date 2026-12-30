@@ -6,7 +6,7 @@
 - [ ] Review the source tree, history, authors, tags, branches, PRs, issues, old releases and attached files. A clean default branch alone is not a clean repository. Do not expose private development material.
 - [ ] Scan a clean checkout and the unpacked release for secrets. Inspect examples and screenshots manually for identifiers and private records.
 - [ ] Verify the intended repository and npm scope, registry login, two-factor authentication and publish rights. Do not use the unscoped npm package.
-- [ ] Confirm permission to change visibility. After opening the project, enable private vulnerability reporting and check the link in `SECURITY.md`.
+- [ ] Confirm permission to change visibility. After opening the project, enable private vulnerability reporting and check the link in `SECURITY.md`. Upload [the social card](assets/social-preview.png) in **Settings → General → Social preview**. GitHub [requires a public repository for the first upload](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/customizing-your-repositorys-social-media-preview).
 
 ## Every release
 

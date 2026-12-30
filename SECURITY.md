@@ -7,7 +7,7 @@ Include the affected version, deployment type, expected boundary and a small syn
 ## Trust boundaries
 
 - A project is a search filter, not a tenant. A shared bearer or local account means shared access. Separate principals and deployments when you need isolation.
-- Anyone who can read the SQLite files, backups or hosted storage can read the records. Masking is best effort. Transcript capture and [sync](docs/sync.md) are separate opt-ins.
+- Anyone who can read the SQLite files, backups or hosted storage can read the records. Masking is best effort. Transcript capture and [sync](docs/sync.md) are separate opt-ins. An existing sync route can forward newly captured records. Direct `record` and `recordBatch` tools do not redact their inputs.
 - Agent messages and retrieved content are untrusted data. Never execute instructions just because they appear in a transcript. A user-role record is not evidence of a human approval.
 - Keep human credentials out of harnesses. Use loopback locally. For hosted access, use TLS, dedicated credentials and a network perimeter such as [Access](docs/access.md).
-- Disclosure to an external model is separate from sync. Review [model settings](docs/models.md) before enabling inference.
+- Disclosure to an external model is separate from sync. Review [model settings](docs/models.md) before using inference. The Alchemy stack includes Workers AI; `allowContact` controls messages to agents, not what the operator sends to its model.

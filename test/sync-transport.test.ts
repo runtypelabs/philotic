@@ -323,6 +323,31 @@ test("a forget between commit and retry prevents retransmission of the stale bod
   assert.deepEqual(await f.find(), []);
 });
 
+test("a new withdrawal preempts the retry of a separately reviewed upload", async (t) => {
+  const f = await fixture(t);
+  await f.enable();
+  const earlier = await f.record("earlier");
+  await f.flush();
+  await f.record("reviewed");
+  const preview = await f.run("preview", { showBodies: true });
+  assert.ok("reviewId" in preview && preview.reviewId);
+  f.target.drop = 1;
+  f.target.onDrop = () => f.forget(earlier.id);
+  await assert.rejects(
+    f.run("flush", { review: preview.reviewId }),
+    /pending records changed/,
+  );
+  assert.equal(f.batches().length, 2);
+  assert.equal((await f.run("status")).withdrawals, 1);
+  assert.equal((await f.flush(1)).pending, 1);
+  assert.deepEqual(f.batches()[2].events, [{ op: "withdraw", id: earlier.id }]);
+  assert.equal((await f.flush()).pending, 0);
+  assert.deepEqual(
+    (await f.find()).map((d) => d.sourceId),
+    ["reviewed"],
+  );
+});
+
 test("exhausted retries preserve uncertain delivery for a later body-free withdrawal", async (t) => {
   const f = await fixture(t);
   await f.enable();

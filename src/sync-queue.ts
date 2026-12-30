@@ -98,7 +98,8 @@ export class SyncQueue {
        SELECT ?,?,?,?,?,'enabled',?,?,?
        WHERE ? OR (SELECT generation FROM sync_routes WHERE project=?) IS ?
        ON CONFLICT(project) DO UPDATE SET url=excluded.url,version=excluded.version,
-       serverId=excluded.serverId,principal=excluded.principal,state='enabled',generation=excluded.generation,
+       serverId=excluded.serverId,principal=excluded.principal,generation=excluded.generation,
+       state=CASE WHEN sync_routes.state='paused' THEN 'paused' ELSE 'enabled' END,
        mode=excluded.mode,enrollment=excluded.enrollment,backfill=excluded.backfill`,
         this.project,
         identity.version,
@@ -233,6 +234,7 @@ export class SyncQueue {
         ${workerGuard}
         AND ((q.phase='withdraw' AND e.value->>'$.op'='withdraw') OR
           (q.phase<>'withdraw' AND e.value->>'$.op'='put'
+          AND NOT EXISTS (SELECT 1 FROM sync_outbox WHERE project=r.project AND phase='withdraw')
           AND d.sessionId=e.value->>'$.sessionId' AND d.harness=e.value->>'$.harness'
           AND d.sourceId=e.value->>'$.sourceId' AND d.role=e.value->>'$.role'
           AND d.body=e.value->>'$.body' AND d.createdAt=e.value->>'$.createdAt'))

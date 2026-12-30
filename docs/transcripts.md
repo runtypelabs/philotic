@@ -4,6 +4,8 @@ Choose one file and one project. Import does not scan home directories, register
 
 **Review the file before importing.** Tool inputs and results can contain credentials, personal data, source code and content from other projects. Philotic suppresses recognized private reasoning blocks and masks some common credentials (including bearer values, common AWS, Slack, Google, npm, PyPI, Stripe and GitHub tokens, JWTs, URL passwords, named credential assignments and private key blocks). This is not a comprehensive secret scanner. Direct remote imports require both `PHILOTIC_URL` and an explicit `--upload` flag. This sends the resulting text to that endpoint. Use `--dry-run` to preview counts without sending anything. Never point it at a file you cannot share there.
 
+The masking and `--upload` check above apply to the **file importer**. The `record` and `recordBatch` tools store bodies as supplied. When you call them through MCP, HTTP or `philotic call`, redact content **before** sending it. On a remote connection those calls go directly to the server without a separate upload prompt.
+
 ## Choose a local import, direct upload or one-way sync
 
 - **Local import:** leave `PHILOTIC_URL` unset. Import writes to SQLite. [Capture plugins](native.md) and [hooks](hooks.md) also write locally and stop when a remote URL is configured.

@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import {
   existsSync,
   mkdirSync,
@@ -10,6 +11,7 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import test, { type TestContext } from "node:test";
 import { parse } from "jsonc-parser";
 import { parse as parseToml } from "smol-toml";
@@ -20,6 +22,66 @@ function fixture(t: TestContext) {
   t.after(() => rmSync(home, { recursive: true, force: true }));
   return { home, dryRun: false, remove: false };
 }
+
+function cli(home: string, env: NodeJS.ProcessEnv, ...args: string[]) {
+  return execFileSync(
+    process.execPath,
+    [
+      "--import",
+      import.meta.resolve("tsx"),
+      fileURLToPath(new URL("../src/cli.ts", import.meta.url)),
+      "install",
+      ...args,
+    ],
+    {
+      cwd: home,
+      env: { HOME: home, PATH: process.env.PATH, ...env },
+      encoding: "utf8",
+      stdio: "pipe",
+    },
+  );
+}
+
+test("relative config overrides never install into a working checkout", (t) => {
+  const { home } = fixture(t);
+  for (const [harness, key] of [
+    ["pi", "PI_CODING_AGENT_DIR"],
+    ["opencode", "XDG_CONFIG_HOME"],
+    ["codex", "CODEX_HOME"],
+    ["claude", "CLAUDE_CONFIG_DIR"],
+  ]) {
+    assert.throws(
+      () => cli(home, { [key]: "workspace" }, harness, "--capture"),
+      /absolute/,
+    );
+    assert(!existsSync(join(home, "workspace")));
+    assert(!existsSync(join(home, ".philotic")));
+  }
+});
+
+test("switching config directories cannot strand a managed capture plugin", (t) => {
+  const { home } = fixture(t);
+  const [result] = JSON.parse(cli(home, {}, "pi", "--capture"));
+  const plugin = result.capture.path;
+  const switched = { PI_CODING_AGENT_DIR: join(home, "alternate") };
+  assert.throws(
+    () => cli(home, switched, "pi", "--remove"),
+    /location changed/,
+  );
+  assert(existsSync(plugin));
+  cli(home, {}, "pi", "--remove");
+  assert(!existsSync(plugin));
+});
+
+test("empty config overrides use the default user directory for both integrations", (t) => {
+  const { home } = fixture(t);
+  const [result] = JSON.parse(
+    cli(home, { CODEX_HOME: "" }, "codex", "--capture"),
+  );
+  assert.equal(result.config, join(home, ".codex/config.toml"));
+  assert.equal(result.capture.config, join(home, ".codex/hooks.json"));
+  assert(!existsSync(join(home, "hooks.json")));
+});
 const targets = [
   [
     "codex",

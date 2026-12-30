@@ -32,7 +32,7 @@ function configHome(harness: string, home?: string) {
   const base = harness === "claude" ? env.CLAUDE_CONFIG_DIR : env.CODEX_HOME;
   if (base && !isAbsolute(base))
     throw new Error("Expected an absolute harness config directory");
-  return base ?? join(home ?? homedir(), "." + harness);
+  return base || join(home ?? homedir(), "." + harness);
 }
 
 function read(path: string) {
@@ -300,7 +300,7 @@ export async function capture(harness: string): Promise<void> {
   if (
     (harness !== "claude" && harness !== "codex") ||
     process.env.PHILOTIC_CAPTURE !== "1" ||
-    process.env.PHILOTIC_URL ||
+    process.env.PHILOTIC_URL !== undefined ||
     process.stdin.isTTY
   )
     return;

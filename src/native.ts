@@ -119,7 +119,16 @@ export function native(
     createHash("sha256").update(path).update("\0").update(body).digest("hex");
   const current = read(path);
   const saved = read(receipt);
-  if (current !== undefined && saved !== digest(current))
+  // A legacy digest alone can confirm the location only while the plugin exists.
+  const record = saved?.startsWith("{") ? JSON.parse(saved) : undefined;
+  if (
+    saved !== undefined &&
+    (record ? record.path !== path : current === undefined)
+  )
+    throw new Error(
+      "Capture plugin location changed or missing; restore the previous config directory first.",
+    );
+  if (current !== undefined && (record?.sha256 ?? saved) !== digest(current))
     throw new Error(
       "Refusing to modify unmanaged or edited capture plugin: " + path,
     );
@@ -127,9 +136,10 @@ export function native(
     throw new Error("Install the Philotic CLI before enabling capture");
   const next = remove ? undefined : source(harness, cli);
   if (!dryRun) {
-    if (next !== undefined && current !== next) {
-      replace(path, next);
-      replace(receipt, digest(next));
+    if (next !== undefined) {
+      if (current !== next) replace(path, next);
+      const updated = JSON.stringify({ path, sha256: digest(next) });
+      if (saved !== updated) replace(receipt, updated);
     } else if (remove) {
       if (current !== undefined) unlinkSync(path);
       if (saved !== undefined) unlinkSync(receipt);

@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import {
   existsSync,
   mkdtempSync,
@@ -65,6 +66,9 @@ test("Pi captures the current saved session only with explicit local opt-in", as
   process.env.PHILOTIC_URL = "https://example.com";
   await capture({}, ctx);
   assert(!existsSync(output));
+  process.env.PHILOTIC_URL = "";
+  await capture({}, ctx);
+  assert(!existsSync(output));
   delete process.env.PHILOTIC_URL;
   await capture(
     {},
@@ -123,6 +127,8 @@ test("OpenCode listens only to settled sessions at this location; sends context 
   process.env.PHILOTIC_CAPTURE = "1";
   process.env.PHILOTIC_URL = "https://example.com";
   assert.equal(plugin.setup(ctx), undefined);
+  process.env.PHILOTIC_URL = "";
+  assert.equal(plugin.setup(ctx), undefined);
   delete process.env.PHILOTIC_URL;
   const cleanup = plugin.setup(ctx);
   await complete;
@@ -153,4 +159,20 @@ test("native dry-run, removal, edit protection", (t) => {
   const pluginPath = native("opencode", opts).path;
   writeFileSync(pluginPath, "edited plugin");
   assert.throws(() => native("opencode", { ...opts, remove: true }), /edited/);
+});
+
+test("native reinstalls recognize legacy receipts and recover a missing managed file", (t) => {
+  const opts = fixture(t);
+  const { path } = native("opencode", opts);
+  const receipt = join(opts.home, ".philotic", "native-opencode.sha256");
+  const digest = createHash("sha256")
+    .update(path)
+    .update("\0")
+    .update(readFileSync(path))
+    .digest("hex");
+  writeFileSync(receipt, digest);
+  assert.equal(native("opencode", opts).status, "unchanged");
+  rmSync(path);
+  assert.equal(native("opencode", opts).status, "install");
+  assert(existsSync(path));
 });

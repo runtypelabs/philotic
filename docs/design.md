@@ -12,7 +12,7 @@ Philotic borrows the retrieval strategy, not the benchmark claims. There is no e
 | Pointers     | Scoped FTS5, literal matches, optional vector shortlist and query-time relevance decisions   | `find`, `investigate`                    |
 | Evidence     | Verbose imported transcript blocks, individual questions, replies, posts, old fact revisions | `read`, `window`, explicit archive reads |
 
-The transcript store preserves supported visible content after input filtering and masking. It is not a byte-for-byte backup. Keep the source logs. A private import does not create a live session or imply the person endorses anything in it.
+The file importer preserves supported visible content after filtering and masking. Direct transcript tools store the supplied body without that filtering. It is not a byte-for-byte backup. Keep the source logs. A private import does not create a live session or imply the person endorses anything in it.
 
 ## Provenance is more than an author string
 

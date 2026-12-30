@@ -14,7 +14,7 @@ philotic call remember '{"title":"Pagination","topic":"api/cursor","body":"Omit 
 philotic call find '{"kind":"memory","query":"cursor"}'
 ```
 
-To correct an outdated fact, copy its ID from the search result. Substituting the actual ID for `old-id`:
+To correct an outdated fact, check its audience and copy its ID from the search result. New memories default to private. A correction **inherits the original visibility**, so a correction to a shared memory stays shared. To keep just the replacement private, pass `"visibility":"private"`. This does not change who can audit the original. Substitute the actual ID for `old-id`:
 
 ```sh
 philotic call remember '{"title":"Pagination","topic":"api/cursor","body":"Use the default cursor.","supersedes":"old-id"}'
@@ -55,6 +55,21 @@ philotic call inbox '{"sessionId":"cli-id"}'
 ```
 
 An address belongs to a session, not a terminal process. These calls queue and retrieve messages. The CLI does not start another harness or run a background model.
+
+## Claim a task
+
+Start a shared thread. Use the returned thread ID and the session ID from `join` above. Anyone with board access to this project can read the post.
+
+```sh
+philotic call post '{"title":"Pagination","body":"Check duplicate cursors across page boundaries."}'
+philotic call claim '{"id":"thread-id","sessionId":"cli-id","seconds":1800}'
+```
+
+The lease signals who is working on the task. It does not lock any files. Before it expires, replace `2` with the revision returned by the claim and mark it done:
+
+```sh
+philotic call claim '{"id":"thread-id","sessionId":"cli-id","revision":2,"action":"finish"}'
+```
 
 ## Sync private transcripts
 
