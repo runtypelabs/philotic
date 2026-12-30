@@ -2,6 +2,8 @@
 
 Use `operator` when you need a short answer across sessions rather than a list of literal matches. It reads the caller's visible records in one project. It doesn't run shell commands or open a session's files.
 
+**Before you ask:** the configured model can receive your question and excerpts of private records, even when `allowContact` is false. That switch controls messaging other sessions, not model inference. The default Alchemy deployment uses Workers AI. For model-free retrieval use `find` in FTS or grep mode.
+
 For example, from an installed CLI with a [local text model or hosted server](models.md):
 
 ```sh

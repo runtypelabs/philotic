@@ -111,6 +111,20 @@ test("explicit backfill grants manual backlog, but auto reenrollment keeps its o
   assert.equal((await queue.status()).pending, 2);
 });
 
+test("confirming a mode change and backfill does not resume a paused project", async (t) => {
+  const { queue, record, enable, route } = fixture(t);
+  await record();
+  await queue.enable(url, identity, false, "manual");
+  await queue.pause();
+  const paused = await enable(true);
+  assert.equal(paused.mode, "auto");
+  assert.equal(paused.state, "paused");
+  assert.equal((await queue.status()).pending, 1);
+  assert.deepEqual(await queue.pending(paused, 1), []);
+  await queue.resume();
+  assert.equal((await queue.pending(await route(), 1)).length, 1);
+});
+
 test("pause holds the lease but prevents delivery, disable revokes it across reenrollment", async (t) => {
   const { queue, route, record, enable } = fixture(t);
   const first = await enable();

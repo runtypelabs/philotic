@@ -12,7 +12,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import { homedir } from "node:os";
-import { dirname, join, resolve } from "node:path";
+import { dirname, isAbsolute, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { applyEdits, modify, parse, type ParseError } from "jsonc-parser";
 import { parse as parseToml } from "smol-toml";
@@ -257,6 +257,8 @@ export async function install(harness: string, options: Options) {
       opencode: existsSync(open + "c") ? open + "c" : open,
     } as Record<string, string>
   )[harness];
+  if (!isAbsolute(config))
+    throw new Error("Expected an absolute harness config directory");
   const skill = join(
     harness === "claude"
       ? env.CLAUDE_CONFIG_DIR || join(home, ".claude")

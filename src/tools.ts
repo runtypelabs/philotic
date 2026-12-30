@@ -59,7 +59,7 @@ export const spec = {
     { query: title.optional(), limit },
   ),
   remember: tool(
-    "Save an intentional fact. Use supersedes with the current ID for a correction. Private unless shared explicitly.",
+    "Save an intentional fact. New facts default to private. Corrections with supersedes inherit the previous visibility, including shared. Check the audience before correcting.",
     {
       ...note,
       title,
@@ -73,15 +73,15 @@ export const spec = {
     { ...note, ...session },
   ),
   record: tool(
-    "Import one private transcript event. A role is not proof of authorship.",
+    "Store one private transcript event as supplied, without file-import masking. Redact before sending. A role is not proof of authorship.",
     record,
   ),
   recordBatch: tool(
-    "Import 1–64 private transcript events atomically (300 KiB of JSON). Returns IDs in order. A sourceId cannot be reused with a different body or role.",
+    "Store 1–64 private events as supplied, without file-import masking (atomic, 300 KiB JSON). Redact before sending. Returns IDs in order. A sourceId cannot be reused with a different body or role.",
     { records: z.array(z.strictObject(record)).min(1).max(64) },
   ),
   find: tool(
-    "Search active evidence. FTS matches any term. grep matches a literal. Decision, embedding and hybrid use optional models. Returns snippets; read by id.",
+    "Search active evidence. FTS matches any term. grep matches a literal. Decision, embedding and hybrid can send queries and private excerpts to configured models. Returns snippets; read by id.",
     {
       query: title.optional(),
       mode: z
@@ -186,7 +186,7 @@ export const spec = {
     { ...session, id: key, body: text, evidence },
   ),
   operator: tool(
-    "Ask the optional operator to investigate. Only allowContact=true authorizes routing the exact question to a relevant live session if evidence is insufficient.",
+    "Investigate using the configured model, which may receive the question and private evidence. Only allowContact=true permits sending the exact question to another session if evidence is insufficient.",
     {
       question: z.string().trim().min(1).max(2000),
       sessionId: key.optional(),

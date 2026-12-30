@@ -57,7 +57,7 @@ philotic sync status --project demo
 
 The review ID binds the masked content, order, destination and current consent settings. If the batch or settings change, preview again. Later captures stay queued. A review ID is a consistency check, not a credential. Preview alone cannot hold back an automatic sender.
 
-An unrestricted `philotic sync flush --project demo` sends up to 256 events, potentially more than one preview. Use `--limit` from 1 to 10,000 instead of `--review` to cap throughput. Withdrawals go first in separate batches.
+An unrestricted `philotic sync flush --project demo` sends up to 256 events, potentially more than one preview. Use `--limit` from 1 to 10,000 instead of `--review` to cap throughput. Withdrawals go first in separate batches. If a new withdrawal takes priority while a manual flush prepares or retries an upload, the flush stops. Preview again to review the withdrawal first.
 
 ### Change modes without surprising uploads
 
@@ -97,7 +97,7 @@ Replace the reference and database path with yours. For Access, inject the two d
 | `philotic sync resume --project demo`  | Let the active sender drain the backlog in auto mode. Manual mode still requires a flush.           |
 | `philotic sync disable --project demo` | Revoke the sender and stop queueing new uploads. No further automatic sends, including withdrawals. |
 
-While paused, `preview` has nothing dispatchable even if `status` shows queued records. After resuming an automatic route, check `worker.running` and use `start` if needed.
+While paused, `preview` has nothing dispatchable even if `status` shows queued records. Repeating `enable --confirm` to rotate credentials, switch modes or backfill keeps the route paused. A running automatic sender waits for `resume`. After resuming an automatic route, check `worker.running` and use `start` if needed.
 
 Disabling drops unattempted uploads and sets aside uploads with uncertain receipts. It does not stop local capture or withdraw records already sent. To restart a disabled route, repeat `enable --confirm` for the same destination. Without `--backfill`, this skips the disabled interval and does not retry uncertain uploads.
 

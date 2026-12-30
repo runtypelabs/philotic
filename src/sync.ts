@@ -353,7 +353,8 @@ export async function runSync(
           route &&
             route.mode === "auto" &&
             route.enrollment === enrollment &&
-            route.state === "enabled" &&
+            route.state ===
+              (current?.state === "paused" ? "paused" : "enabled") &&
             route.url === url &&
             route.principal === principal &&
             route.serverId === identity.serverId,

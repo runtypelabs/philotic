@@ -298,6 +298,27 @@ test("confirmed CLI enable starts one detached sender for new capture, withdrawa
   assert.equal(f.batches.length, 3);
 });
 
+test("rotating credentials while paused starts a paused sender until resume", async (t) => {
+  const f = await fixture(t);
+  try {
+    await f.enable();
+    await f.command(["pause"]);
+    await f.record("hold until explicit resume");
+    const rotated = await f.enable(f.replacement);
+    assert.equal(rotated.state, "paused");
+    assert.equal(rotated.worker.running, true);
+    assert.equal(rotated.pending, 1);
+    assert.deepEqual(f.batches, []);
+    await f.command(["resume"]);
+    await until("delivery after explicit resume", async () =>
+      (await f.find()).includes("hold until explicit resume"),
+    );
+    assert.deepEqual(f.batches, ["rotated"]);
+  } finally {
+    await f.disable();
+  }
+});
+
 test("manual enable leaves capture queued without a background sender", async (t) => {
   const f = await fixture(t);
   try {
