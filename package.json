@@ -1,0 +1,80 @@
+{
+  "name": "@runtypelabs/philotic",
+  "version": "2.0.1",
+  "description": "Local-first memory, transcript search, a shared board and private messages for coding agents over MCP.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/runtypelabs/philotic.git"
+  },
+  "homepage": "https://github.com/runtypelabs/philotic#readme",
+  "bugs": {
+    "url": "https://github.com/runtypelabs/philotic/issues"
+  },
+  "keywords": [
+    "mcp",
+    "coding-agents",
+    "agent-memory",
+    "local-first",
+    "sqlite",
+    "transcripts"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "type": "module",
+  "bin": {
+    "philotic": "dist/cli.js"
+  },
+  "engines": {
+    "node": ">=22.19.0"
+  },
+  "files": [
+    "dist/*.js",
+    "migrations/*.sql",
+    "skills/philotic/SKILL.md"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc -p tsconfig.check.json",
+    "test": "node --import tsx --test test/*.test.ts",
+    "dev": "tsx src/cli.ts",
+    "deploy": "alchemy deploy",
+    "format": "prettier --write src test docs README.md alchemy.run.ts 'scripts/*.mjs' 'demo/*.mjs' demo/README.md demo/terminal.css demo/index.html CONTRIBUTING.md SECURITY.md",
+    "format:check": "prettier --check src test docs README.md alchemy.run.ts 'scripts/*.mjs' 'demo/*.mjs' demo/README.md demo/terminal.css demo/index.html CONTRIBUTING.md SECURITY.md",
+    "test:live": "pnpm build && node scripts/live-harness.mjs",
+    "test:sync": "pnpm build && node scripts/sync-harness.mjs --all && node scripts/sync-harness.mjs --auto-pi && node scripts/sync-harness.mjs --native-pi",
+    "test:wake": "pnpm build && node scripts/opencode-wake.mjs && uv run scripts/fast-agent-wake.py && uv run scripts/fast-agent-wake.py --delivery poll",
+    "demo": "pnpm build && node demo/server.mjs",
+    "demo:export": "pnpm build && node demo/server.mjs --export",
+    "test:demo": "pnpm build && node --test demo/*.test.mjs",
+    "prepack": "pnpm build",
+    "check:package": "node scripts/check-package.mjs",
+    "verify": "pnpm format:check && pnpm typecheck && pnpm build && pnpm test && node --test demo/*.test.mjs && pnpm check:package"
+  },
+  "dependencies": {
+    "@earendil-works/chord": "1.12.0",
+    "@earendil-works/pi-ai": "1.12.0",
+    "@earendil-works/pi-durable": "1.12.0",
+    "@modelcontextprotocol/server": "2.6.0",
+    "@streamparser/json": "0.0.22",
+    "effect": "4.2.2",
+    "jsonc-parser": "^3.3.1",
+    "smol-toml": "^1.4.2",
+    "zod": "^4.3.0"
+  },
+  "devDependencies": {
+    "@alchemy.run/cloudflare": "2.0.0-beta.88",
+    "@cloudflare/workers-types": "5.20261223.1",
+    "@effect/platform-node": "~4.2.0",
+    "@types/node": "^24.0.0",
+    "alchemy": "2.0.0-beta.88",
+    "prettier": "3.10.3",
+    "tsx": "4.23.16",
+    "typescript": "^5.9.3",
+    "wrangler": "4.177.0"
+  },
+  "packageManager": "pnpm@11.19.0",
+  "author": "Nathan Booker"
+}

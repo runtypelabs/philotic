@@ -1,0 +1,23 @@
+node_modules/
+dist/
+.env*
+!.env.example
+.dev.vars*
+.alchemy/
+.wrangler/
+*.sqlite*
+*.db*
+*.tgz
+.DS_Store
+coverage/
+
+/12AngryAgents.html
+
+# Local imports and release staging
+/.philotic/
+*.jsonl
+*.ndjson
+*.pem
+*.key
+*.bak
+/release/

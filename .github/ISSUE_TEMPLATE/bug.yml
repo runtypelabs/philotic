@@ -1,0 +1,26 @@
+name: Bug report
+description: Report an unexpected result with synthetic data.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do not paste transcripts, raw logs, tokens or database exports.
+        For security issues, follow SECURITY.md instead.
+  - type: input
+    id: environment
+    attributes:
+      label: Philotic version, Node version, OS and harness
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Minimal steps using synthetic data
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What did you expect, and what happened instead?
+    validations:
+      required: true

@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'"
+    />
+    <title>12 Angry Agents — Philotic</title>
+    <link rel="icon" href="data:," />
+    <style>
+      /* STYLE */
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <strong
+          ><svg
+            width="31"
+            height="31"
+            viewBox="-16 -16 32 32"
+            stroke="currentColor"
+            fill="none"
+            aria-hidden="true"
+          >
+            <ellipse rx="15" ry="5" transform="rotate(-45)" />
+            <ellipse rx="15" ry="5" transform="rotate(15)" />
+            <ellipse rx="15" ry="5" transform="rotate(75)" />
+            <circle r="2" fill="currentColor" /></svg
+          >Philotic</strong
+        >
+        <span>Terminal simulation</span>
+        <nav aria-label="Proposal">
+          <button id="original">01 / Proposal</button
+          ><button id="amended">02 / Amendment</button>
+        </nav>
+      </header>
+      <section class="hero">
+        <div>
+          <h1><em>12</em> Angry Agents</h1>
+          <p id="question"></p>
+        </div>
+        <div id="poll">
+          <div id="tally">
+            <span class="ship"><b id="yes"></b> ship</span
+            ><span class="hold"><b id="no"></b> hold</span>
+          </div>
+          <div id="meter" aria-hidden="true"></div>
+        </div>
+      </section>
+      <section class="console">
+        <div id="status" aria-live="polite">
+          <b id="phase"></b><span id="event"></span>
+        </div>
+        <button id="nextRun" hidden>Try amendment ↗</button>
+        <button id="log">Trace ↗</button>
+      </section>
+      <section
+        id="wall"
+        aria-label="Select a juror to inspect its terminal"
+      ></section>
+      <section class="player" aria-label="Playback">
+        <button id="play"></button>
+        <button id="back" aria-label="Previous event" title="Previous (←)">
+          ←
+        </button>
+        <button id="step" aria-label="Next event" title="Step (→)">→</button>
+        <input
+          id="progress"
+          aria-label="Deliberation progress"
+          type="range"
+          min="0"
+          value="0"
+        />
+        <span id="count"></span>
+        <button id="speed" title="Playback speed">1×</button>
+        <button
+          id="reset"
+          title="Restart from opening votes"
+          aria-label="Restart"
+        >
+          ↺
+        </button>
+      </section>
+      <form id="shell" autocomplete="off">
+        <label for="command">jury ❯</label>
+        <input
+          spellcheck="false"
+          id="command"
+          placeholder="Type help, focus 08, trace, amend …"
+        />
+        <button>Enter ↵</button>
+      </form>
+      <footer>
+        <span>Scripted jurors · Real Philotic records · Synthetic data</span
+        ><span>Click a terminal to inspect</span>
+      </footer>
+    </main>
+    <dialog aria-labelledby="title">
+      <div class="modal">
+        <h2 id="title"></h2>
+        <button id="close" aria-label="Close">Esc ×</button>
+      </div>
+      <article></article>
+    </dialog>
+    <script type="application/json" id="runs">
+      /* RUNS */
+    </script>
+    <script type="module">
+      /* SCRIPT */
+    </script>
+  </body>
+</html>
